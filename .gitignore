@@ -1,0 +1,17 @@
+# .NET build output
+bin/
+obj/
+TestResults/
+coverage/
+
+# Secrets and local settings
+.env
+.env.*
+appsettings.*.local.json
+
+# Editors and OS
+.vs/
+.idea/
+.vscode/
+*.user
+.DS_Store
