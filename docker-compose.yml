@@ -22,6 +22,9 @@ services:
     build:
       context: .
       target: final
+    environment:
+      # ASP.NET turns "__" in a variable name into ":", so this sets ConnectionStrings:Default.
+      ConnectionStrings__Default: Host=db;Port=5432;Database=helpdesk;Username=helpdesk;Password=helpdesk
     depends_on:
       db:
         condition: service_healthy
