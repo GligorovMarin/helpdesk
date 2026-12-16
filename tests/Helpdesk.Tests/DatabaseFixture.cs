@@ -7,19 +7,19 @@ namespace Helpdesk.Tests;
 // Gives tests a real PostgreSQL database, rebuilt from the migrations once per test run.
 public class DatabaseFixture : IAsyncLifetime
 {
-    private readonly string connectionString = Environment.GetEnvironmentVariable("HELPDESK_TEST_DB")
+    public string ConnectionString { get; } = Environment.GetEnvironmentVariable("HELPDESK_TEST_DB")
         ?? "Host=localhost;Port=5440;Database=helpdesk_test;Username=helpdesk;Password=helpdesk";
 
     public DatabaseFixture()
     {
         // The setup deletes data, so it must never run against the development database.
-        var name = new NpgsqlConnectionStringBuilder(connectionString).Database;
+        var name = new NpgsqlConnectionStringBuilder(ConnectionString).Database;
         if (name is null || !name.Contains("test", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Refusing to use database '{name}': its name must contain 'test'.");
     }
 
     public HelpdeskDbContext NewContext() =>
-        new(new DbContextOptionsBuilder<HelpdeskDbContext>().UseNpgsql(connectionString).Options);
+        new(new DbContextOptionsBuilder<HelpdeskDbContext>().UseNpgsql(ConnectionString).Options);
 
     public async Task InitializeAsync()
     {
