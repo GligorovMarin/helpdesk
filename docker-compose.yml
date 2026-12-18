@@ -24,6 +24,8 @@ services:
       target: final
     environment:
       # ASP.NET turns "__" in a variable name into ":", so this sets ConnectionStrings:Default.
+      # This stack is for local development, so the app creates its own tables on start.
+      ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: Host=db;Port=5432;Database=helpdesk;Username=helpdesk;Password=helpdesk
       # Development-only signing key. Real deployments must set their own secret.
       Jwt__Key: dev-only-signing-key-change-me-0123456789

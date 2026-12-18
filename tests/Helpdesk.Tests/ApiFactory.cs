@@ -12,9 +12,11 @@ public class ApiFactory : WebApplicationFactory<Program>
     public string? ConnectionString { get; init; }
     public string JwtKey { get; init; } = "a-test-only-signing-key-of-at-least-32-chars";
     public TimeProvider? Clock { get; init; }
+    public string HostEnvironment { get; init; } = "Testing";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseEnvironment(HostEnvironment);
         builder.UseSetting("Jwt:Key", JwtKey);
         if (ConnectionString is not null)
             builder.UseSetting("ConnectionStrings:Default", ConnectionString);

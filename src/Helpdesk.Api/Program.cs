@@ -32,6 +32,13 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
+// In development the database is brought up to date on start. Elsewhere migrations are run on purpose, not on every start.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<HelpdeskDbContext>().Database.Migrate();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 

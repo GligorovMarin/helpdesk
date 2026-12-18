@@ -7,8 +7,10 @@ namespace Helpdesk.Tests;
 // Gives tests a real PostgreSQL database, rebuilt from the migrations once per test run.
 public class DatabaseFixture : IAsyncLifetime
 {
-    public string ConnectionString { get; } = Environment.GetEnvironmentVariable("HELPDESK_TEST_DB")
+    public static string BaseConnectionString { get; } = Environment.GetEnvironmentVariable("HELPDESK_TEST_DB")
         ?? "Host=localhost;Port=5440;Database=helpdesk_test;Username=helpdesk;Password=helpdesk";
+
+    public string ConnectionString { get; } = BaseConnectionString;
 
     public DatabaseFixture()
     {
