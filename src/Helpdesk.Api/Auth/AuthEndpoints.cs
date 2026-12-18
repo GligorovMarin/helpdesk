@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Helpdesk.Api.Data;
 using Helpdesk.Api.Users;
 using Microsoft.AspNetCore.Identity;
@@ -47,7 +48,7 @@ public static class AuthEndpoints
             }
 
             return Results.Json(new { user.Id, user.Email, Role = user.Role.ToString() }, statusCode: 201);
-        });
+        }).AllowAnonymous();
 
         app.MapPost("/auth/login", async (LoginRequest request, HelpdeskDbContext db, IPasswordHasher<User> hasher, TokenService tokens) =>
         {
@@ -60,7 +61,10 @@ public static class AuthEndpoints
 
             var (token, expiresAt) = tokens.Create(user);
             return Results.Ok(new { accessToken = token, expiresAt });
-        });
+        }).AllowAnonymous();
+
+        app.MapGet("/auth/me", (ClaimsPrincipal caller) =>
+            new { id = caller.FindFirstValue("sub"), role = caller.FindFirstValue("role") });
     }
 
     private static bool LooksLikeAnEmail(string? email)

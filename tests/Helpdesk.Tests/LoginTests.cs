@@ -16,7 +16,7 @@ public class LoginTests : IDisposable
     public LoginTests(DatabaseFixture database)
     {
         this.database = database;
-        factory = new ApiFactory { ConnectionString = database.ConnectionString, Clock = new FixedClock(Now) };
+        factory = new ApiFactory { ConnectionString = database.ConnectionString, Clock = new TestClock(Now) };
     }
 
     public void Dispose() => factory.Dispose();

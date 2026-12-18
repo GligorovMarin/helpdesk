@@ -28,7 +28,10 @@ public class ApiFactory : WebApplicationFactory<Program>
     }
 }
 
-public class FixedClock(DateTimeOffset now) : TimeProvider
+// A clock the test controls: it stands still until the test moves it.
+public class TestClock(DateTimeOffset now) : TimeProvider
 {
+    public void Advance(TimeSpan time) => now += time;
+
     public override DateTimeOffset GetUtcNow() => now;
 }

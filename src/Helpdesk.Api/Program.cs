@@ -1,8 +1,11 @@
 using Helpdesk.Api.Auth;
 using Helpdesk.Api.Data;
 using Helpdesk.Api.Users;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,9 +22,19 @@ builder.Services.AddOptions<JwtOptions>()
     .Validate(o => o.Key.Length >= 32, "Jwt:Key must be set and at least 32 characters long.")
     .ValidateOnStart();
 
+builder.Services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearer>();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+
+// Every endpoint needs a signed-in user unless it says AllowAnonymous.
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
 var app = builder.Build();
 
-app.MapGet("/health", () => new { status = "ok" });
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/health", () => new { status = "ok" }).AllowAnonymous();
 app.MapAuth();
 
 app.Run();
