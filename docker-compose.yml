@@ -29,6 +29,9 @@ services:
       ConnectionStrings__Default: Host=db;Port=5432;Database=helpdesk;Username=helpdesk;Password=helpdesk
       # Development-only signing key. Real deployments must set their own secret.
       Jwt__Key: dev-only-signing-key-change-me-0123456789
+      # Development-only first admin, created on start if no admin exists.
+      Admin__Email: admin@example.com
+      Admin__Password: dev-only-admin-password
     depends_on:
       db:
         condition: service_healthy

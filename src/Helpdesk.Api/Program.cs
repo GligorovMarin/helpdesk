@@ -39,6 +39,8 @@ if (app.Environment.IsDevelopment())
     scope.ServiceProvider.GetRequiredService<HelpdeskDbContext>().Database.Migrate();
 }
 
+await AdminSeed.EnsureAdminAsync(app.Services);
+
 app.UseAuthentication();
 app.UseAuthorization();
 

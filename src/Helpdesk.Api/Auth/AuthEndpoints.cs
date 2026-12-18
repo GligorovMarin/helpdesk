@@ -13,8 +13,6 @@ public record LoginRequest(string? Email, string? Password);
 
 public static class AuthEndpoints
 {
-    private const int MinPasswordLength = 10;
-
     // Checked when the email is unknown, so that case takes as long as a wrong password.
     private static readonly User DummyUser = new() { Email = "", PasswordHash = "" };
     private static readonly string DummyHash = new PasswordHasher<User>().HashPassword(DummyUser, "dummy-password");
@@ -29,8 +27,8 @@ public static class AuthEndpoints
             var errors = new Dictionary<string, string[]>();
             if (!LooksLikeAnEmail(email))
                 errors["email"] = ["Enter a valid email address."];
-            if (password is null || password.Length < MinPasswordLength)
-                errors["password"] = [$"Use at least {MinPasswordLength} characters."];
+            if (password is null || password.Length < PasswordRules.MinLength)
+                errors["password"] = [$"Use at least {PasswordRules.MinLength} characters."];
             if (errors.Count > 0 || email is null || password is null)
                 return Results.ValidationProblem(errors);
 
