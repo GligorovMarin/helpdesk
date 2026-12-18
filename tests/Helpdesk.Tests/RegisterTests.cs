@@ -16,7 +16,7 @@ public class RegisterTests : IDisposable
     public RegisterTests(DatabaseFixture database)
     {
         this.database = database;
-        factory = new ApiFactory(database.ConnectionString);
+        factory = new ApiFactory { ConnectionString = database.ConnectionString };
     }
 
     public void Dispose() => factory.Dispose();

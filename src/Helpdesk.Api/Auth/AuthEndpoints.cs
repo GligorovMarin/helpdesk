@@ -8,9 +8,15 @@ namespace Helpdesk.Api.Auth;
 
 public record RegisterRequest(string? Email, string? Password);
 
+public record LoginRequest(string? Email, string? Password);
+
 public static class AuthEndpoints
 {
     private const int MinPasswordLength = 10;
+
+    // Checked when the email is unknown, so that case takes as long as a wrong password.
+    private static readonly User DummyUser = new() { Email = "", PasswordHash = "" };
+    private static readonly string DummyHash = new PasswordHasher<User>().HashPassword(DummyUser, "dummy-password");
 
     public static void MapAuth(this WebApplication app)
     {
@@ -41,6 +47,19 @@ public static class AuthEndpoints
             }
 
             return Results.Json(new { user.Id, user.Email, Role = user.Role.ToString() }, statusCode: 201);
+        });
+
+        app.MapPost("/auth/login", async (LoginRequest request, HelpdeskDbContext db, IPasswordHasher<User> hasher, TokenService tokens) =>
+        {
+            var email = request.Email?.Trim().ToLowerInvariant();
+            var user = await db.Users.SingleOrDefaultAsync(u => u.Email == email);
+
+            var check = hasher.VerifyHashedPassword(user ?? DummyUser, user?.PasswordHash ?? DummyHash, request.Password ?? "");
+            if (user is null || check == PasswordVerificationResult.Failed)
+                return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid email or password.");
+
+            var (token, expiresAt) = tokens.Create(user);
+            return Results.Ok(new { accessToken = token, expiresAt });
         });
     }
 

@@ -25,6 +25,8 @@ services:
     environment:
       # ASP.NET turns "__" in a variable name into ":", so this sets ConnectionStrings:Default.
       ConnectionStrings__Default: Host=db;Port=5432;Database=helpdesk;Username=helpdesk;Password=helpdesk
+      # Development-only signing key. Real deployments must set their own secret.
+      Jwt__Key: dev-only-signing-key-change-me-0123456789
     depends_on:
       db:
         condition: service_healthy
