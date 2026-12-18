@@ -27,7 +27,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 
 // Every endpoint needs a signed-in user unless it says AllowAnonymous.
 builder.Services.AddAuthorizationBuilder()
-    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+    .AddPolicy(Policies.Staff, policy => policy.RequireRole(nameof(Role.Agent), nameof(Role.Admin)));
 
 var app = builder.Build();
 
@@ -36,6 +37,7 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => new { status = "ok" }).AllowAnonymous();
 app.MapAuth();
+app.MapGet("/staff/ping", () => new { status = "ok" }).RequireAuthorization(Policies.Staff);
 
 app.Run();
 
