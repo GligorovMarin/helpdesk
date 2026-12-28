@@ -1,5 +1,6 @@
 using Helpdesk.Api.Auth;
 using Helpdesk.Api.Data;
+using Helpdesk.Api.Sla;
 using Helpdesk.Api.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +22,8 @@ builder.Services.AddOptions<JwtOptions>()
     .BindConfiguration("Jwt")
     .Validate(o => o.Key.Length >= 32, "Jwt:Key must be set and at least 32 characters long.")
     .ValidateOnStart();
+
+builder.Services.AddBusinessCalendar();
 
 builder.Services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearer>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
